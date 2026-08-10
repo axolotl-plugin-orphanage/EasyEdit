@@ -105,7 +105,7 @@ class LoaderManager
 			$tile = TileFactory::getInstance()->createFromData($world, $rawTile);
 			if ($tile !== null) {
 				$chunk->addTile($tile);
-				foreach ($world->getChunkPlayers($tile->getPosition()->getX() >> 4, $tile->getPosition()->getZ() >> 4) as $player) {
+				foreach ($world->getChunkPlayers($tile->getPosition()->getFloorX() >> 4, $tile->getPosition()->getFloorZ() >> 4) as $player) {
 					if ($preparedInjections === []) {
 						PacketUtils::sendFakeBlockAt($player, $tile->getPosition(), VanillaBlocks::AIR());
 					}

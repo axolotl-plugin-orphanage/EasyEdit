@@ -22,6 +22,8 @@ class AliasedContextCommand extends EasyEditCommand
 	 * @param string           $name
 	 * @param string[]         $aliases
 	 * @param SelectionContext $context
+	 *
+	 * @phpstan-param list<string> $aliases
 	 */
 	public function __construct(private SelectionContext $context, string $name, array $aliases = [])
 	{

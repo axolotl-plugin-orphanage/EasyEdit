@@ -47,7 +47,7 @@ class StructureBlockOutline extends ClientSideBlock
 
 	public function update(Player $player): void
 	{
-		if ($this->getWorldName() === $player->getWorld()->getFolderName() && !$player->isUsingChunk($this->block->getPosition()->getX() >> 4, $this->block->getPosition()->getZ() >> 4)) {
+		if ($this->getWorldName() === $player->getWorld()->getFolderName() && !$player->isUsingChunk($this->block->getPosition()->getFloorX() >> 4, $this->block->getPosition()->getFloorZ() >> 4)) {
 			$this->remove($player);
 			$this->send($player);
 		}

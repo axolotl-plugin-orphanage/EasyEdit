@@ -3,6 +3,7 @@
 namespace platz1de\EasyEdit\convert\block;
 
 use platz1de\EasyEdit\utils\BlockParser;
+use platz1de\EasyEdit\utils\MixedUtils;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\nbt\tag\Tag;
 use UnexpectedValueException;
@@ -50,15 +51,12 @@ class BlockRotationTranslator
 			if (!is_array($rotate)) {
 				throw new UnexpectedValueException("$key must be an array");
 			}
-			foreach ($rotate as $state => $map) {
+			foreach (MixedUtils::stringifyKeys($rotate) as $state => $map) {
 				if (!is_array($map)) {
 					throw new UnexpectedValueException("$key map must be an array");
 				}
-				foreach ($map as $value => $newValue) {
-					if (!is_string($newValue)) {
-						throw new UnexpectedValueException("$key map value must be a string");
-					}
-					$target[$state][$value] = BlockParser::tagFromStringValue($newValue);
+				foreach (MixedUtils::stringifyKeys($map) as $value => $newValue) {
+					$target[$state][$value] = BlockParser::tagFromMixedValue($newValue);
 				}
 			}
 		}

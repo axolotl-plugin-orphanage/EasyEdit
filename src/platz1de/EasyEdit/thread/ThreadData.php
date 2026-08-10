@@ -13,14 +13,14 @@ use RuntimeException;
 class ThreadData
 {
 	/**
-	 * @var ExecutableTask<TaskResult>[]
+	 * @var ExecutableTask<covariant TaskResult>[]
 	 */
 	private static array $tasks = [];
 	private static bool $stop = false;
 	private static ?SessionIdentifier $reason = null;
 
 	/**
-	 * @return ExecutableTask<TaskResult>|null
+	 * @return ExecutableTask<covariant TaskResult>|null
 	 */
 	public static function getNextTask(): ?ExecutableTask
 	{
@@ -36,7 +36,7 @@ class ThreadData
 	}
 
 	/**
-	 * @param ExecutableTask<TaskResult> $task
+	 * @param ExecutableTask<covariant TaskResult> $task
 	 */
 	public static function addTask(ExecutableTask $task): void
 	{

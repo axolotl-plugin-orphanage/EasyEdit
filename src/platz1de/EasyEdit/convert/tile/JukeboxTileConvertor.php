@@ -30,7 +30,11 @@ class JukeboxTileConvertor extends TileConvertorPiece
 	{
 		parent::toBedrock($tile);
 		$tile->removeTag(self::JAVA_TAG_IS_PLAYING, self::JAVA_TAG_START_TICK, self::JAVA_TAG_TICK_COUNT);
-		$item = AbstractNBT::fromAbstract($tile->getTag(self::JAVA_TAG_RECORD_ITEM));
+		$record = $tile->getTag(self::JAVA_TAG_RECORD_ITEM);
+		if ($record === null) {
+			return;
+		}
+		$item = AbstractNBT::fromAbstract($record);
 		if (!$item instanceof CompoundTag) {
 			return;
 		}

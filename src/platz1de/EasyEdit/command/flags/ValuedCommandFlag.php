@@ -24,9 +24,9 @@ abstract class ValuedCommandFlag extends CommandFlag
 	 * @param string|null $id
 	 * @return static
 	 */
-	public static function default(mixed $default, string $name, array $aliases = [], string $id = null): static
+	public static function default(mixed $default, string $name, array $aliases = [], ?string $id = null): static
 	{
-		$instance = new static($name, $aliases, $id);
+		$instance = static::create($name, $aliases, $id);
 		$instance->default = $default;
 		return $instance;
 	}
@@ -39,9 +39,9 @@ abstract class ValuedCommandFlag extends CommandFlag
 	 * @param bool        $default
 	 * @return static
 	 */
-	public static function with(mixed $argument, string $name, array $aliases = [], string $id = null, bool $default = false): static
+	public static function with(mixed $argument, string $name, array $aliases = [], ?string $id = null, bool $default = false): static
 	{
-		$instance = new static($name, $aliases, $id);
+		$instance = static::create($name, $aliases, $id);
 		$instance->argument = $argument;
 		$instance->isDefault = $default;
 		return $instance;

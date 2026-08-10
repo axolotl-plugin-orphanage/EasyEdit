@@ -65,10 +65,14 @@ class MobHeadTileConvertor extends TileConvertorPiece
 		$states = $state->getStates();
 		$states[self::INTERNAL_TAG_TYPE] = new StringTag($javaSkullType->name());
 
-		$isOnFloor = match ($states["facing_direction"]->getValue()) {
+		$facing = $states["facing_direction"] ?? null;
+		if (!$facing instanceof IntTag) {
+			throw new UnexpectedValueException("Missing facing direction");
+		}
+		$isOnFloor = match ($facing->getValue()) {
 			0, 1 => true, //0 shouldn't be used
 			2, 3, 4, 5 => false,
-			default => throw new UnexpectedValueException("Invalid facing direction: " . $states["facing_direction"]->getValue())
+			default => throw new UnexpectedValueException("Invalid facing direction: " . $facing->getValue())
 		};
 		$states[self::INTERNAL_TAG_ATTACHMENT] = new StringTag($isOnFloor ? "floor" : "wall");
 		$states[self::INTERNAL_TAG_ROTATION] = new IntTag($tile->getByte(self::TAG_ROT, 0));

@@ -104,12 +104,14 @@ class PatternParser
 	 */
 	private static function parsePiece(string $input): Pattern
 	{
-		preg_match("/(?:([^%(]*)%)?(.*)/", $input, $weightData, PREG_UNMATCHED_AS_NULL);
+		if (preg_match("/(?:([^%(]*)%)?(.*)/", $input, $weightData, PREG_UNMATCHED_AS_NULL) !== 1) {
+			throw new ParseError("No pattern given");
+		}
 
-		$weight = $weightData[1] ?? null;
+		$weight = $weightData[1];
 		$patternString = $weightData[2];
 
-		if ($patternString === null || $patternString === "" || $patternString === "#") {
+		if ($patternString === "" || $patternString === "#") {
 			throw new ParseError("No pattern given");
 		}
 

@@ -2,6 +2,10 @@
 
 namespace platz1de\EasyEdit\command;
 
+use pocketmine\utils\AssumptionFailedError;
+use pocketmine\utils\Utils;
+use function array_shift;
+
 abstract class OverloadedCommand extends EasyEditCommand
 {
 	/**
@@ -14,6 +18,8 @@ abstract class OverloadedCommand extends EasyEditCommand
 	 * @param SubCommand[] $subcommands
 	 * @param string[]     $permissions
 	 * @param string[]     $aliases
+	 *
+	 * @phpstan-param list<string> $aliases
 	 */
 	public function __construct(string $name, array $subcommands, private bool $defaultToFirst, array $permissions, array $aliases = [])
 	{
@@ -28,8 +34,9 @@ abstract class OverloadedCommand extends EasyEditCommand
 	public function getExecutor(array &$args): CommandExecutor
 	{
 		if (isset($this->children[strtolower($args[0] ?? "")])) {
-			return $this->children[strtolower(array_shift($args))];
+			$executorName = array_shift($args) ?? throw new AssumptionFailedError("This should have filtered");
+			return $this->children[strtolower($executorName)];
 		}
-		return $this->defaultToFirst ? $this->children[array_key_first($this->children)] : $this;
+		return $this->defaultToFirst ? $this->children[Utils::assumeNotFalse(array_key_first($this->children))] : $this;
 	}
 }

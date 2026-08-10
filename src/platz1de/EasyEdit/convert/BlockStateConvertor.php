@@ -42,7 +42,7 @@ class BlockStateConvertor
 				if (!is_array($bedrockData)) {
 					throw new UnexpectedValueException("Invalid bedrock data for $javaState");
 				}
-				self::$convertorsJTB[$javaState] = self::parseConvertor($bedrockData);
+				self::$convertorsJTB[$javaState] = self::parseConvertor(MixedUtils::stringifyKeys($bedrockData));
 			}
 			$rawJTB = json_encode($jtb, JSON_THROW_ON_ERROR);
 
@@ -50,7 +50,7 @@ class BlockStateConvertor
 				if (!is_array($javaData)) {
 					throw new UnexpectedValueException("Invalid java data for $bedrockState");
 				}
-				self::$convertorsBTJ[$bedrockState] = self::parseConvertor($javaData);
+				self::$convertorsBTJ[$bedrockState] = self::parseConvertor(MixedUtils::stringifyKeys($javaData));
 			}
 			$rawBTJ = json_encode($btj, JSON_THROW_ON_ERROR);
 
@@ -142,14 +142,14 @@ class BlockStateConvertor
 			if (!is_array($bedrockData)) {
 				throw new UnexpectedValueException("Invalid bedrock data for $javaState");
 			}
-			self::$convertorsJTB[$javaState] = self::parseConvertor($bedrockData);
+			self::$convertorsJTB[$javaState] = self::parseConvertor(MixedUtils::stringifyKeys($bedrockData));
 		}
 
 		foreach ($btj as $bedrockState => $javaData) {
 			if (!is_array($javaData)) {
 				throw new UnexpectedValueException("Invalid java data for $bedrockState");
 			}
-			self::$convertorsBTJ[$bedrockState] = self::parseConvertor($javaData);
+			self::$convertorsBTJ[$bedrockState] = self::parseConvertor(MixedUtils::stringifyKeys($javaData));
 		}
 
 		self::$available = true;

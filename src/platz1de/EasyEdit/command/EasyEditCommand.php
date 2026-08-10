@@ -20,6 +20,8 @@ abstract class EasyEditCommand extends Command implements PluginOwned, CommandEx
 	 * @param string   $name
 	 * @param string[] $permissions
 	 * @param string[] $aliases
+	 *
+	 * @phpstan-param list<string> $aliases
 	 */
 	public function __construct(string $name, array $permissions, array $aliases = [])
 	{

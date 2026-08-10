@@ -128,9 +128,6 @@ class TileConvertor
 
 	public static function load(int $version): void
 	{
-		/**
-		 * @var TileConvertorPiece $convertor
-		 */
 		foreach ([
 					 new ChestTileConvertor("Chest", "minecraft:chest", "minecraft:trapped_chest"),
 					 new ContainerTileConvertor("EnderChest", "minecraft:ender_chest"),
@@ -156,9 +153,6 @@ class TileConvertor
 		}
 
 		if ($version >= 18042891) { //Initial support for extra tile data (1.19.80.11)
-			/**
-			 * @var TileConvertorPiece $convertor
-			 */
 			foreach ([
 						 new BannerTileConvertor("Banner", "minecraft:banner"),
 						 new BedTileConvertor("Bed", "minecraft:bed"),

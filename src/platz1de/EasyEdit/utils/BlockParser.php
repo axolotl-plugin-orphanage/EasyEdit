@@ -191,6 +191,19 @@ class BlockParser
 		};
 	}
 
+	/**
+	 * State values in the repo data are json strings and numbers alike
+	 * @param mixed $value
+	 * @return Tag
+	 */
+	public static function tagFromMixedValue(mixed $value): Tag
+	{
+		if (!is_string($value) && !is_int($value) && !is_float($value)) {
+			throw new InvalidArgumentException("Expected a string or number, got " . get_debug_type($value));
+		}
+		return self::tagFromStringValue((string) $value);
+	}
+
 	private static int $invalidBlockId;
 
 	public static function getInvalidBlockId(): int

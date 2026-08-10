@@ -12,8 +12,10 @@ use platz1de\EasyEdit\utils\RepoManager;
 use pocketmine\block\Block;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\data\bedrock\block\convert\UnsupportedBlockStateException;
+use pocketmine\utils\Utils;
 use Throwable;
 use UnexpectedValueException;
+use function is_string;
 
 /**
  * Manages known block tags
@@ -51,11 +53,14 @@ class BlockTagManager
 			$version = RepoManager::getVersion();
 			$tagMap = [];
 			$tagRelations = [];
-			foreach (RepoManager::getJson("block-tags", 3) as $tag => $data) {
+			foreach (Utils::stringifyKeys(RepoManager::getJson("block-tags", 3)) as $tag => $data) {
 				if (!is_array($data)) {
 					throw new UnexpectedValueException("Invalid data for $tag");
 				}
 				foreach ($data as $block) {
+					if (!is_string($block)) {
+						throw new UnexpectedValueException("Invalid block data for $tag");
+					}
 					$tagMap[] = BedrockStatePreprocessor::handle(BlockParser::fromStateString($block, $version));
 				}
 				$tagRelations[$tag] = count($tagMap) - 1;

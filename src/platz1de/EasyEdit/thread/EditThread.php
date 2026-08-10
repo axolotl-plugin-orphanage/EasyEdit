@@ -179,13 +179,13 @@ class EditThread extends Thread
 	{
 		$this->stats->preProcessInput($data);
 		$add = $data->fastSerialize();
-		$this->synchronized(function (string $add): void {
+		$this->synchronized(function () use ($add): void {
 			$stream = new ExtendedBinaryStream($this->inputData ?? "");
 			$stream->putString($add);
 			$this->inputData = $stream->getBuffer();
 
 			$this->notify();
-		}, $add);
+		});
 	}
 
 	/**
@@ -196,11 +196,11 @@ class EditThread extends Thread
 	{
 		$this->stats->preProcessOutput($data);
 		$add = $data->fastSerialize();
-		$this->synchronized(function (string $add): void {
+		$this->synchronized(function () use ($add): void {
 			$stream = new ExtendedBinaryStream($this->outputData ?? "");
 			$stream->putString($add);
 			$this->outputData = $stream->getBuffer();
-		}, $add);
+		});
 	}
 
 	public function quit(): void

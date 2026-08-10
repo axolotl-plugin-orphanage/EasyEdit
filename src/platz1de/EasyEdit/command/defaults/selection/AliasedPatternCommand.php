@@ -18,6 +18,8 @@ abstract class AliasedPatternCommand extends EasyEditCommand
 	 * @param string   $name
 	 * @param bool[]   $flagOrder
 	 * @param string[] $aliases
+	 *
+	 * @phpstan-param list<string> $aliases
 	 */
 	public function __construct(string $name, array $flagOrder = [], array $aliases = [])
 	{

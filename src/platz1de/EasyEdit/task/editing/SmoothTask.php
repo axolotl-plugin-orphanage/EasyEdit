@@ -179,7 +179,7 @@ class SmoothTask extends ExecutableTask
 					break;
 				}
 			}
-			if (($i ?? 0) === 3) {
+			if ($i === 3) {
 				//no blocks found, setting from neighbours
 				foreach ((new Vector3($x, $y, $z))->sidesAroundAxis(Axis::Y) as $side) {
 					if (($block = $handler->getBlock($side->getFloorX(), $side->getFloorY(), $side->getFloorZ())) !== $air) {

@@ -3,6 +3,7 @@
 namespace platz1de\EasyEdit\convert\block;
 
 use platz1de\EasyEdit\utils\BlockParser;
+use platz1de\EasyEdit\utils\MixedUtils;
 use platz1de\EasyEdit\utils\RepoManager;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\nbt\tag\Tag;
@@ -43,7 +44,7 @@ class MultiStateTranslator extends SimpleStateTranslator
 		if (!is_array($mapping)) {
 			throw new UnexpectedValueException("mapping must be an array");
 		}
-		$this->parseMappingEntries($mapping, $this->mapping, count($this->identifier));
+		$this->parseMappingEntries(MixedUtils::stringifyKeys($mapping), $this->mapping, count($this->identifier));
 	}
 
 	/**
@@ -59,7 +60,7 @@ class MultiStateTranslator extends SimpleStateTranslator
 				if (!is_array($state)) {
 					throw new UnexpectedValueException("Invalid mapping entry $name");
 				}
-				$target[$name] = new SimpleStateTranslator($state);
+				$target[$name] = new SimpleStateTranslator(MixedUtils::stringifyKeys($state));
 			}
 			return;
 		}
@@ -68,18 +69,19 @@ class MultiStateTranslator extends SimpleStateTranslator
 				throw new UnexpectedValueException("Invalid mapping entry $name");
 			}
 			if ($name === "def") {
-				$target["def"] = new SimpleStateTranslator($state);
+				$target["def"] = new SimpleStateTranslator(MixedUtils::stringifyKeys($state));
 				continue;
 			}
-			$target[$name] = [];
-			$this->parseMappingEntries($state, $target[$name], $depth);
+			$entries = [];
+			$this->parseMappingEntries(MixedUtils::stringifyKeys($state), $entries, $depth);
+			$target[$name] = $entries;
 		}
 	}
 
 	/**
-	 * @param array<string, Tag>   $states
-	 * @param array<string, mixed> $current
-	 * @param string[]             $left
+	 * @param array<string, Tag>  $states
+	 * @param array<mixed, mixed> $current Mapping node, only ever indexed by state value
+	 * @param string[]            $left
 	 * @return SimpleStateTranslator
 	 */
 	private function getMappedState(array $states, array $current, array $left): SimpleStateTranslator

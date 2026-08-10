@@ -3,6 +3,7 @@
 namespace platz1de\EasyEdit\convert\block;
 
 use platz1de\EasyEdit\utils\BlockParser;
+use platz1de\EasyEdit\utils\MixedUtils;
 use platz1de\EasyEdit\utils\RepoManager;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\nbt\tag\Tag;
@@ -60,24 +61,33 @@ class SimpleStateTranslator extends BlockStateTranslator
 		if (!is_array($added)) {
 			throw new UnexpectedValueException("additions must be an array");
 		}
-		foreach ($added as $state => $value) {
-			$this->addedStates[$state] = BlockParser::tagFromStringValue($value);
+		foreach (MixedUtils::stringifyKeys($added) as $state => $value) {
+			$this->addedStates[$state] = BlockParser::tagFromMixedValue($value);
 		}
 
 		$removed = $data["removals"] ?? [];
 		if (!is_array($removed)) {
 			throw new UnexpectedValueException("removals must be an array");
 		}
-		$this->removedStates = $removed;
+		$this->removedStates = [];
+		foreach ($removed as $state) {
+			if (!is_string($state)) {
+				throw new UnexpectedValueException("removal must be a string");
+			}
+			$this->removedStates[] = $state;
+		}
 
 		$replace = $data["remaps"] ?? [];
 		if (!is_array($replace)) {
 			throw new UnexpectedValueException("remaps must be an array");
 		}
-		foreach ($replace as $stateName => $values) {
+		foreach (MixedUtils::stringifyKeys($replace) as $stateName => $values) {
+			if (!is_array($values)) {
+				throw new UnexpectedValueException("remap must be an array");
+			}
 			$this->valueReplacements[$stateName] = [];
-			foreach ($values as $key => $value) {
-				$this->valueReplacements[$stateName][(string) $key] = BlockParser::tagFromStringValue($value);
+			foreach (MixedUtils::stringifyKeys($values) as $key => $value) {
+				$this->valueReplacements[$stateName][$key] = BlockParser::tagFromMixedValue($value);
 			}
 		}
 
@@ -97,10 +107,15 @@ class SimpleStateTranslator extends BlockStateTranslator
 				throw new UnexpectedValueException("tile_extra must be an array");
 			}
 			if (array_keys($data["tile_extra"]) === range(0, count($data["tile_extra"]) - 1)) {
-				$this->removedTileData = $data["tile_extra"];
+				foreach ($data["tile_extra"] as $state) {
+					if (!is_string($state)) {
+						throw new UnexpectedValueException("tile_extra removal must be a string");
+					}
+					$this->removedTileData[] = $state;
+				}
 			} else {
-				foreach ($data["tile_extra"] as $key => $value) {
-					$this->extraTileData[$key] = BlockParser::tagFromStringValue($value);
+				foreach (MixedUtils::stringifyKeys($data["tile_extra"]) as $key => $value) {
+					$this->extraTileData[$key] = BlockParser::tagFromMixedValue($value);
 				}
 			}
 		}
@@ -130,7 +145,7 @@ class SimpleStateTranslator extends BlockStateTranslator
 	 * @param array<string, Tag> $states
 	 * @return array<string, Tag>
 	 */
-	protected function process(array $states, SimpleStateTranslator $allowedOverwrites = null): array
+	protected function process(array $states, ?SimpleStateTranslator $allowedOverwrites = null): array
 	{
 		foreach ($this->removedStates as $state) {
 			if (!isset($states[$state])) {

@@ -16,7 +16,7 @@ class MixedUtils
 	 */
 	public static function humanReadable(int $int, bool $data = false): string
 	{
-		$factor = $data ? floor(log($int, 1024)) : floor((strlen((string) $int) - 1) / 3);
+		$factor = (int) ($data ? floor(log($int, 1024)) : floor((strlen((string) $int) - 1) / 3));
 		$string = $data ? number_format($int / 1024 ** $factor) : number_format($int);
 		$unit = $data ? ["B", "KB", "MB", "GB", "TB"] : ["", "K", "M", "G", "T"];
 		return substr($string, 0, strpos($string, ",") < 3 ? 4 : 3) . $unit[$factor];
@@ -86,7 +86,11 @@ class MixedUtils
 			throw new InternetException("Loaded Data does not represent an array");
 		}
 
-		return $parsed;
+		$result = [];
+		foreach ($parsed as $key => $value) {
+			$result[(string) $key] = $value;
+		}
+		return $result;
 	}
 
 	/**
@@ -97,5 +101,18 @@ class MixedUtils
 	public static function positiveModulo(int $a, int $b): int
 	{
 		return ($a % $b + $b) % $b;
+	}
+
+	/**
+	 * @phpstan-param array<mixed, mixed> $data
+	 * @phpstan-return array<string, mixed>
+	 */
+	public static function stringifyKeys(array $data): array
+	{
+		$result = [];
+		foreach ($data as $key => $value) {
+			$result[(string)$key] = is_array($value) ? self::stringifyKeys($value) : $value;
+		}
+		return $result;
 	}
 }

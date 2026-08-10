@@ -56,7 +56,7 @@ class ArgumentParser
 	 * @param int|null    $amount
 	 * @return OffGridBlockVector
 	 */
-	public static function parseDirectionVector(Session $session, string $args1 = null, string $args2 = null, int &$amount = null): OffGridBlockVector
+	public static function parseDirectionVector(Session $session, ?string $args1 = null, ?string $args2 = null, ?int &$amount = null): OffGridBlockVector
 	{
 		$amount = 1;
 		if (is_numeric($args1)) {
@@ -76,7 +76,7 @@ class ArgumentParser
 	 * @param string|null $direction
 	 * @return int
 	 */
-	public static function parseFacing(Session $session, string $direction = null): int
+	public static function parseFacing(Session $session, ?string $direction = null): int
 	{
 		return match (strtolower($direction ?? "")) {
 			"north", "n" => Facing::NORTH,

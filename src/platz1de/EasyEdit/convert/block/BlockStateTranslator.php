@@ -4,9 +4,11 @@ namespace platz1de\EasyEdit\convert\block;
 
 use platz1de\EasyEdit\thread\EditThread;
 use platz1de\EasyEdit\utils\BlockParser;
+use platz1de\EasyEdit\utils\MixedUtils;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\nbt\tag\Tag;
 use UnexpectedValueException;
+use function is_string;
 
 abstract class BlockStateTranslator
 {
@@ -29,8 +31,8 @@ abstract class BlockStateTranslator
 			if (!is_array($defaults)) {
 				throw new UnexpectedValueException("defaults must be an array");
 			}
-			foreach ($defaults as $state => $value) {
-				$this->defaults[$state] = BlockParser::tagFromStringValue($value);
+			foreach (MixedUtils::stringifyKeys($defaults) as $state => $value) {
+				$this->defaults[$state] = BlockParser::tagFromMixedValue($value);
 			}
 		}
 
@@ -39,8 +41,18 @@ abstract class BlockStateTranslator
 			if (!is_array($values)) {
 				throw new UnexpectedValueException("values must be an array");
 			}
-			foreach ($values as $state => $value) {
-				$this->values[$state] = $value;
+			foreach (MixedUtils::stringifyKeys($values) as $state => $value) {
+				if (!is_array($value)) {
+					throw new UnexpectedValueException("values must be an array of arrays");
+				}
+				$allowed = [];
+				foreach ($value as $allowedValue) {
+					if (!is_string($allowedValue)) {
+						throw new UnexpectedValueException("allowed value must be a string");
+					}
+					$allowed[] = $allowedValue;
+				}
+				$this->values[$state] = $allowed;
 			}
 		}
 	}

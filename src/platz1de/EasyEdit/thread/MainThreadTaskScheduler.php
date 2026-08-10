@@ -15,7 +15,7 @@ class MainThreadTaskScheduler
 	use SingletonTrait;
 
 	/**
-	 * @var SplQueue<ExecutableTask<TaskResult>>
+	 * @var SplQueue<ExecutableTask<covariant TaskResult>>
 	 */
 	private SplQueue $queue;
 	private int $lastTick = 0;
@@ -33,7 +33,7 @@ class MainThreadTaskScheduler
 	}
 
 	/**
-	 * @param ExecutableTask<TaskResult> $task
+	 * @param ExecutableTask<covariant TaskResult> $task
 	 */
 	public function enqueueTask(ExecutableTask $task): void
 	{
@@ -45,7 +45,7 @@ class MainThreadTaskScheduler
 	}
 
 	/**
-	 * @param ExecutableTask<TaskResult> $task
+	 * @param ExecutableTask<covariant TaskResult> $task
 	 */
 	private function executeTask(ExecutableTask $task): void
 	{

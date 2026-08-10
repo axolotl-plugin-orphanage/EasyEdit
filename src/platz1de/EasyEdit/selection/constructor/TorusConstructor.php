@@ -84,9 +84,10 @@ class TorusConstructor extends ShapeConstructor
 		$max = $min->add(15, World::Y_MAX - World::Y_MIN - 1, 15);
 		
 		// Check if the chunk intersects with the torus's bounding box
-		$totalRadius = $this->majorRadius + $this->minorRadius;
-		$torusMin = $this->position->add(-$totalRadius, -$this->minorRadius, -$totalRadius);
-		$torusMax = $this->position->add($totalRadius, $this->minorRadius, $totalRadius);
+		$totalRadius = (int) ceil($this->majorRadius + $this->minorRadius);
+		$minorRadius = (int) ceil($this->minorRadius);
+		$torusMin = $this->position->add(-$totalRadius, -$minorRadius, -$totalRadius);
+		$torusMax = $this->position->add($totalRadius, $minorRadius, $totalRadius);
 		
 		return $min->x <= $torusMax->x && $max->x >= $torusMin->x &&
 			   $min->y <= $torusMax->y && $max->y >= $torusMin->y &&

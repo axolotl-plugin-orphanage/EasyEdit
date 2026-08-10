@@ -13,9 +13,18 @@ abstract class CommandFlag
 	 * @param string[]    $aliases
 	 * @param string|null $id
 	 */
-	final public function __construct(private string $name, private array $aliases = [], string $id = null)
+	final public function __construct(private string $name, private array $aliases = [], ?string $id = null)
 	{
 		$this->id = $id ?? $name[0];
+	}
+
+	/**
+	 * @param string[] $aliases
+	 * @return static
+	 */
+	protected static function create(string $name, array $aliases, ?string $id): static
+	{
+		return new static($name, $aliases, $id);
 	}
 
 	public function getName(): string

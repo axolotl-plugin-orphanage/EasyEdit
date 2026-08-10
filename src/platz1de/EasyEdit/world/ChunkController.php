@@ -13,12 +13,15 @@ class ChunkController
 	private int $writeCount = 0;
 	private int $readCount = 0;
 
-	public ChunkInformation $currentChunk;
-	public SubChunk $currentSubChunk;
+	private ChunkInformation $currentChunk;
+	private SubChunk $currentSubChunk;
 
-	protected int $currentX = (Limits::INT32_MAX + 1) >> 4; //invalid chunk coordinate
-	protected int $currentY;
-	protected int $currentZ;
+	private const INVALID_CHUNK_COORDINATE = (Limits::INT32_MAX + 1) >> 4;
+	private const INVALID_SUB_CHUNK_HEIGHT = (World::Y_MIN >> 4) - 1;
+
+	protected int $currentX = self::INVALID_CHUNK_COORDINATE;
+	protected int $currentY = self::INVALID_SUB_CHUNK_HEIGHT;
+	protected int $currentZ = self::INVALID_CHUNK_COORDINATE;
 
 	final public function __construct(private ReferencedChunkManager $world) {}
 
@@ -26,8 +29,9 @@ class ChunkController
 	{
 		$this->world->cleanChunks();
 		unset($this->currentChunk, $this->currentSubChunk);
-		$this->currentX = (Limits::INT32_MAX + 1) >> 4;
-		unset($this->currentY, $this->currentZ);
+		$this->currentX = self::INVALID_CHUNK_COORDINATE;
+		$this->currentY = self::INVALID_SUB_CHUNK_HEIGHT;
+		$this->currentZ = self::INVALID_CHUNK_COORDINATE;
 	}
 
 	/**
@@ -42,7 +46,7 @@ class ChunkController
 			$this->currentX = $x >> 4;
 			$this->currentZ = $z >> 4;
 
-			$this->currentY = (World::Y_MIN >> 4) - 1; //invalidate
+			$this->currentY = self::INVALID_SUB_CHUNK_HEIGHT; //invalidate
 
 			$this->currentChunk = $this->world->getChunk(World::chunkHash($this->currentX, $this->currentZ));
 			$this->currentChunk->use();

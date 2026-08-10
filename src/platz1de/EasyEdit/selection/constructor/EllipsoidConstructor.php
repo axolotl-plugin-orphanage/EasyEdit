@@ -78,8 +78,11 @@ class EllipsoidConstructor extends ShapeConstructor
 		$max = $min->add(15, World::Y_MAX - World::Y_MIN - 1, 15);
 		
 		// Check if the chunk intersects with the ellipsoid's bounding box
-		$ellipsoidMin = $this->center->add(-$this->radiusX, -$this->radiusY, -$this->radiusZ);
-		$ellipsoidMax = $this->center->add($this->radiusX, $this->radiusY, $this->radiusZ);
+		$radiusX = (int) ceil($this->radiusX);
+		$radiusY = (int) ceil($this->radiusY);
+		$radiusZ = (int) ceil($this->radiusZ);
+		$ellipsoidMin = $this->center->add(-$radiusX, -$radiusY, -$radiusZ);
+		$ellipsoidMax = $this->center->add($radiusX, $radiusY, $radiusZ);
 		
 		return $min->x <= $ellipsoidMax->x && $max->x >= $ellipsoidMin->x &&
 			   $min->y <= $ellipsoidMax->y && $max->y >= $ellipsoidMin->y &&

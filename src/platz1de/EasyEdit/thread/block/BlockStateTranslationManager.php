@@ -36,14 +36,12 @@ class BlockStateTranslationManager
 		while (self::waitingForResponse()) {
 			EditThread::getInstance()->waitForData();
 		}
-		/** @var BlockInputData $request */
-		$request = self::$request;
+		$request = self::consumeResponse();
 		if (!$request->isRuntime()) {
 			throw new BlockStateSerializeException("Expected runtime id, got block state");
 		}
 		/** @var int[] $res */
 		$res = $request->getStates();
-		self::$request = null;
 		return $res;
 	}
 
@@ -59,14 +57,12 @@ class BlockStateTranslationManager
 		while (self::waitingForResponse()) {
 			EditThread::getInstance()->waitForData();
 		}
-		/** @var BlockInputData $request */
-		$request = self::$request;
+		$request = self::consumeResponse();
 		if ($request->isRuntime()) {
 			throw new BlockStateSerializeException("Expected block state, got runtime id");
 		}
 		/** @var BlockStateData[] $res */
 		$res = $request->getStates();
-		self::$request = null;
 		return $res;
 	}
 
@@ -81,6 +77,16 @@ class BlockStateTranslationManager
 	private static function waitingForResponse(): bool
 	{
 		return self::$request === null;
+	}
+
+	private static function consumeResponse(): BlockInputData
+	{
+		$request = self::$request;
+		if ($request === null) {
+			throw new BlockStateSerializeException("No response received");
+		}
+		self::$request = null;
+		return $request;
 	}
 
 	private const MAX_PER_TICK = 250;

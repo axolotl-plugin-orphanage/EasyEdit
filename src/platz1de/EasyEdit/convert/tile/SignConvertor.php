@@ -10,6 +10,7 @@ use pocketmine\color\Color;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\utils\Binary;
+use pocketmine\utils\Utils;
 use UnexpectedValueException;
 
 class SignConvertor extends TileConvertorPiece
@@ -70,8 +71,7 @@ class SignConvertor extends TileConvertorPiece
 			$tag = sprintf(Sign::TAG_TEXT_LINE, $i);
 			$line = $tile->getString($tag);
 			try {
-				/** @var string $json */
-				$json = json_encode(["text" => $line], JSON_THROW_ON_ERROR);
+				$json = Utils::assumeNotFalse(json_encode(["text" => $line], JSON_THROW_ON_ERROR));
 			} catch (JsonException) {
 				throw new UnexpectedValueException("Failed to encode JSON for sign text: " . $line);
 			}

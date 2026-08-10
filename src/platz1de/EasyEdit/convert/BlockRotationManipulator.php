@@ -5,6 +5,7 @@ namespace platz1de\EasyEdit\convert;
 use InvalidArgumentException;
 use platz1de\EasyEdit\convert\block\BlockRotationTranslator;
 use platz1de\EasyEdit\thread\EditThread;
+use platz1de\EasyEdit\utils\MixedUtils;
 use platz1de\EasyEdit\utils\RepoManager;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\math\Axis;
@@ -31,7 +32,7 @@ class BlockRotationManipulator
 				if (!is_array($data)) {
 					throw new UnexpectedValueException("Invalid data for $type");
 				}
-				self::$convertors[$type] = new BlockRotationTranslator($data);
+				self::$convertors[$type] = new BlockRotationTranslator(MixedUtils::stringifyKeys($data));
 			}
 			self::$available = true;
 		} catch (Throwable $e) {
