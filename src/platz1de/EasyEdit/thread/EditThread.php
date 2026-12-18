@@ -57,9 +57,7 @@ class EditThread extends Thread
 			try {
 				$this->parseInput(); //This can easily throw an exception when cancelling in an unexpected moment
 			} catch (CancelException $cancel) {
-				if (!$this->isKilled) {
-					$this->logger->logException($cancel);
-				}
+				$this->logCancel($cancel);
 			} catch (Throwable $throwable) {
 				$this->logger->logException($throwable);
 			}
@@ -77,6 +75,13 @@ class EditThread extends Thread
 				$this->sendOutput(new TaskResultData($task->getTaskId(), $task->run()->getRawPayload()));
 				ChunkRequestManager::clear();
 			}
+		}
+	}
+
+	private function logCancel(CancelException $cancel): void
+	{
+		if (!$this->isKilled) {
+			$this->logger->logException($cancel);
 		}
 	}
 
