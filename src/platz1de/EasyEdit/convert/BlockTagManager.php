@@ -4,6 +4,7 @@ namespace platz1de\EasyEdit\convert;
 
 use platz1de\EasyEdit\pattern\block\BlockGroup;
 use platz1de\EasyEdit\pattern\block\MaskedBlockGroup;
+use platz1de\EasyEdit\task\CancelException;
 use platz1de\EasyEdit\thread\block\BlockStateTranslationManager;
 use platz1de\EasyEdit\thread\EditThread;
 use platz1de\EasyEdit\utils\BlockParser;
@@ -80,6 +81,8 @@ class BlockTagManager
 			$rawData = json_encode(self::$tags, JSON_THROW_ON_ERROR);
 
 			self::$available = true;
+		} catch (CancelException $e) {
+			throw $e;
 		} catch (Throwable $e) {
 			EditThread::getInstance()->getLogger()->error("Failed to parse block tag data, block tags are not available");
 			EditThread::getInstance()->getLogger()->debug($e->getMessage());

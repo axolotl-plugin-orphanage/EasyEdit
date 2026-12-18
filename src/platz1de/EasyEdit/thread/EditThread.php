@@ -56,6 +56,8 @@ class EditThread extends Thread
 			$this->stats->updateMemory();
 			try {
 				$this->parseInput(); //This can easily throw an exception when cancelling in an unexpected moment
+			} catch (CancelException $cancel) {
+				$this->logCancel($cancel);
 			} catch (Throwable $throwable) {
 				$this->logger->logException($throwable);
 			}
@@ -76,6 +78,13 @@ class EditThread extends Thread
 		}
 	}
 
+	private function logCancel(CancelException $cancel): void
+	{
+		if (!$this->isKilled) {
+			$this->logger->logException($cancel);
+		}
+	}
+
 	public function waitForData(): void
 	{
 		$this->synchronized(function (): void {
@@ -83,6 +92,9 @@ class EditThread extends Thread
 				$this->wait();
 			}
 		});
+		if ($this->isKilled) {
+			throw new CancelException();
+		}
 		$this->parseInput();
 	}
 
